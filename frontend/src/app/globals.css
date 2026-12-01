@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/*
+  Variantes propias por ALTO de la ventana (las de Tailwind, como lg:, miran el ancho). @custom-variant crea un
+  prefijo nuevo: bajo:hidden aplica hidden solo con 912 px de alto o menos. Las usa la barra lateral para que todo
+  entre sin scroll en las notebooks. bajo arranca en 912 px porque, con "Acerca de nosotros", la barra completa (con
+  el recuadro de abajo y filas de 48 px) necesita unos 905 px: entra en 1920×1080, pero no en 1440×900 a pantalla
+  completa.
+*/
+@custom-variant bajo (@media (max-height: 57rem));
+@custom-variant muy-bajo (@media (max-height: 43rem));
+
+/*
+  Tokens de diseño. Colores, fuente y radios salen del UI Kit de UX/UI (#125, actualizado 2026-11-03).
+  Los colores de estado del pedido siguen docs/decisiones.md.
+  Cada variable de @theme genera clases de Tailwind según su prefijo:
+    --color-X    → bg-X, text-X, border-X, ring-X...
+    --radius-X   → rounded-X
+    --spacing-X  → h-X, w-X, min-h-X, p-X, gap-X...
+  Para rediseñar la app alcanza con cambiar los valores de acá.
+*/
+@theme {
+  /* Fuente de los diseños de Yamila (2026-11-23): Plus Jakarta Sans. La variable la crea next/font en layout.jsx */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Título grande del Asistente IA (nuevo diseño): una serif gruesa. --font-* crea la clase font-titular. */
+  --font-titular: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Paleta de Yamila (2026-11-23). Contrastes medidos con la fórmula de WCAG; texto normal pide 4,5:1. */
+
+  /* Neutros: fondo #FAF9FB, bordes #EAE6EA y texto #211F27 (grises con un toque violeta). El texto suave es el gris
+     más claro de esa familia que pasa 4,5:1 sobre todos los fondos suaves de la paleta (el más exigente es el lila:
+     4,7:1); el del UI Kit (#71717a) quedaba en 3,9:1 sobre el lila. */
+  --color-fondo: #faf9fb;
+  --color-superficie: #ffffff;
+  --color-borde: #eae6ea;
+  --color-texto: #211f27;
+  --color-texto-suave: #67646e;
+
+  /* Principal: el casi negro #211F27 de los botones que confirman ("Crear pedido", "Agregar al pedido") y del
+     filtro elegido. Con texto blanco: 16:1. primario-suave = gris de los botones secundarios ("Cancelar",
+     "Editar") y de los chips sin elegir. */
+  --color-primario: #211f27;
+  --color-primario-hover: #3a3841;
+  --color-primario-suave: #f3f1f4;
+
+  /* Acento rosa #FF8EBD: ítem activo del menú y botones para crear ("Agregar nuevo cliente", "Agregar nuevo
+     producto"). Va SIEMPRE con texto oscuro (7,6:1): con texto blanco no se lee (2,1:1).
+     acento-suave #FFF0F5: botón de Instagram y fila elegida. marca: el asterisco del logo (tomado de las capturas,
+     más fuerte que el acento). */
+  --color-acento: #ff8ebd;
+  --color-acento-hover: #ff7ab1;
+  --color-acento-suave: #fff0f5;
+  --color-marca: #b8304f; /* el valor exacto del diseño del Inicio (antes #D6336C, tomado de una captura) */
+  /* Lila #EAE4FA: opción elegida ("Retiro por el local") y avisos con información. */
+  --color-lila-suave: #eae4fa;
+
+  /* Cajas de color del Inicio (nuevo diseño). Cada caja trae su tono oscuro para los textos secundarios: el gris
+     suave no llega a 4,5:1 sobre estos fondos.
+     - Rosa claro #FFB7D5: "Ventas semanales". Las barras van en #B83A72 y no en el #E383AE del diseño: aquel
+       tiene 1,6:1 contra la caja y un gráfico pide 3:1. Este da 3,3:1 contra la caja y 3:1 contra la barra
+       oscura de hoy.
+     - Menta #A9E5D6: "Tu calendario".
+     - Lila #E0E0FA: "Entregas pendientes"; lila-fuerte, la fecha de cada tarjeta (5,4:1 sobre blanco). */
+  --color-rosa-claro: #ffb7d5;
+  --color-rosa-texto: #62394c;
+  --color-rosa-barra: #b83a72;
+  /* Pastilla "Actual" del desplegable "Mis emprendimientos" (5,6:1). */
+  --color-rosa-chip: #f8d6e6;
+  --color-rosa-chip-texto: #833f5c;
+  --color-menta: #a9e5d6;
+  --color-menta-borde: #8acab9;
+  --color-menta-texto: #405e56;
+  --color-lila: #e0e0fa;
+  --color-lila-texto: #5d5b76;
+  --color-lila-fuerte: #6d6394;
+  /* Barra lateral (nuevo diseño): gris rosado #EEEBED. El gris suave de los títulos da 4,9:1 encima. */
+  --color-barra: #eeebed;
+  /* Asistente IA (nuevo diseño). Turquesa #63B9AC: botón de enviar y los mensajes propios, siempre con el texto o el
+     ícono oscuros (7:1). El fondo tiene un brillo que va del verde (brillo) al amarillo pálido (halo). Los textos
+     chicos encima van en asistente-texto: 5,4:1 sobre el verde más fuerte (el gris suave quedaba en 4,2:1). */
+  --color-turquesa: #63b9ac;
+  --color-turquesa-hover: #55ab9e;
+  --color-asistente-brillo: #bfe6b7;
+  --color-asistente-halo: #e4f4c6;
+  --color-asistente-texto: #4d574f;
+
+  /* Semánticos del UI Kit: verde (confirmación, WhatsApp), ámbar (alerta, pendiente) y rojo (crítico, sin stock).
+     El verde de Yamila (#5EA98A) no sirve para texto (2,8:1 sobre blanco): el texto verde sigue siendo este. */
+  --color-exito: #06744a;
+  --color-alerta: #986011;
+  --color-error: #bc3c3c;
+
+  /* Insignias (badges): fondo suave de la paleta de Yamila + texto oscuro del UI Kit (6,2:1 a 6,9:1).
+     Verde #E9F6EC ("12 disponibles"), amarillo #FFF8E8 ("Pendiente de pago", "Debe $400") y rosa #FFF0F5
+     ("Sin stock"). */
+  --color-exito-suave: #e9f6ec;
+  --color-exito-texto: #05603d;
+  --color-alerta-suave: #fff8e8;
+  --color-alerta-texto: #7f500e;
+  --color-error-suave: #fff0f5;
+  --color-error-texto: #a33333;
+
+  /* Etapas del pedido (decisiones.md §1): pastilla con fondo suave + texto oscuro, y el fondo de su columna en el
+     tablero. Nuevo diseño de Pedidos, con un cambio pedido por Laureano (2026-11-24): las etapas no usan rojo,
+     amarillo ni verde, que quedan para la regla de siempre (atrasado, entrega por vencer, cobro pendiente o
+     pagado). Rosa = Recibidos, lila = En preparación, celeste = Listos y gris = terminados (entregado o
+     cancelado). Antes eran azul, naranja, amarillo, verde y rojo. Todas pasan 4,5:1. */
+  --color-recibido: #fce1ee;
+  --color-recibido-texto: #8e405f;
+  --color-preparacion: #e9e3f8;
+  --color-preparacion-texto: #57487a;
+  --color-listo: #dcebfb;
+  --color-listo-texto: #1f4f86;
+  --color-entregado: #eceaef;
+  --color-entregado-texto: #4a4752;
+  --color-cancelado: #f4f3f5;
+  --color-cancelado-texto: #67646e;
+  --color-columna-recibido: #fff0f5;
+  --color-columna-preparacion: #f4f1fb;
+  --color-columna-listo: #eef4fc;
+  /* Caja "pendientes de cobro" de Pedidos: ámbar, porque es plata que falta cobrar (la regla de siempre). */
+  --color-cobro-pendiente: #fff1d8;
+
+  /* Gráficos de Reportes (#133). Cobros: verde y ámbar, como las pastillas "Pagado" y "Pago pendiente" del
+     diseño. El verde es el del UI Kit; el ámbar del UI Kit (#986011) no se distingue del verde con daltonismo
+     protán (ΔE 5,7, validador de la skill dataviz), así que va un ámbar más claro de la misma familia (ΔE 22).
+     Tiene poco contraste sobre blanco (2,1:1): por eso el gráfico tiene el renglón con los montos y la tabla. */
+  --color-grafico-pagado: #06744a;
+  --color-grafico-pendiente: #eda100;
+  /* Una sola serie o estados sin color propio (en curso / entregados, barras chicas, ranking): grises. */
+  --color-grafico-fuerte: #474747;
+  --color-grafico-suave: #d4d4d4;
+
+  /* Tipografía de Yamila. Heading/H1: 28px, semibold (600), interlineado 35px → clase text-titulo.
+     El prefijo --text-* crea la clase de tamaño; con --text-X--line-height y --text-X--font-weight la misma clase
+     pone también el interlineado y el peso. Sus otros estilos (H2 de 13px, cuerpo de 9px) son de un Figma a
+     escala chica: se respetan los pesos, pero el texto no baja de 12px para que se lea. */
+  --text-titulo: 1.75rem;
+  --text-titulo--line-height: 2.1875rem;
+  --text-titulo--font-weight: 600;
+
+  /* Bordes redondeados consistentes */
+  --radius-control: 0.5rem; /* 8px: inputs, botones y avisos en línea (UI Kit, #89) */
+  --radius-tarjeta: 1rem; /* 16px: tarjetas y módulos Bento (UI Kit, #133) */
+
+  /* Área táctil mínima (Ley de Fitts): 48px */
+  --spacing-tactil: 3rem;
+
+  /* Grilla de UX (docs/ux-ui/grilla.md): en mobile el contenido no pasa de 360px y se centra.
+     El prefijo --container-* genera las clases max-w-*: acá, max-w-movil. */
+  --container-movil: 22.5rem;
+
+  /* Recorrido guiado: la tarjeta aparece suave en cada paso. El prefijo --animate-* crea la clase animate-aparecer, y
+     el @keyframes de adentro de @theme se suma al CSS solo si esa clase se usa. Con "reducir movimiento" activado en
+     el sistema no se anima (motion-reduce:animate-none). */
+  --animate-aparecer: aparecer 200ms ease-out;
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Body/Regular de Yamila: peso 500 (medium). */
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-weight: 500;
+}
